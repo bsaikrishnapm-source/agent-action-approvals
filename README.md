@@ -1,84 +1,40 @@
-# Agent Action Approval Simulator
+# Refund approvals for AI agents
 
-**[▶ Try the live demo](https://bsaikrishnapm-source.github.io/agent-action-approvals/demo/)** · runs in your browser · no install, login or API key · synthetic data
+[**Open the demo**](https://bsaikrishnapm-source.github.io/agent-action-approvals/demo/) · [Approval rules](PRODUCT.md) · [Walkthrough](DEMO_GUIDE.md) · [Validation](VALIDATION.md)
 
-## Product decision at a glance
+*Independent product case study by Sai Krishna Banda · Synthetic data*
 
-**User need:** Let an operator inspect an agent's proposed refund before it changes customer state.
+A support agent approves a **$40 refund**. Before execution, the amount changes to **$400**. Should the original approval still count?
 
-**Decision:** Require approval of the exact action, escalate amounts above the fictional $100 threshold and reject expired or altered approvals.
+**Require a fresh review.** Bind approval to the exact request, order, amount and tenant. Above $100, this example also requires a manager. The extra step costs operator time, so keep read-only order lookup separate.
 
-**Inspect:** [Requirements and state model](PRODUCT.md) · [Guided demo](DEMO_GUIDE.md) · [Validation boundaries](VALIDATION.md).
+## Try to change an approved refund
 
-**Evidence:** Ten original Python policy scenarios plus a browser approval flow. The browser binds approvals to action payloads and handles replays within a tab; durable execution and authenticated authority remain open.
+Submit the default request and approve it. Edit the amount, then choose **Simulate execution**. The changed request must fail. Reset and try again without edits. Replaying a completed request in this tab should never create a second receipt.
 
-## Interactive product demo — implemented
+| Situation | Product behavior |
+| --- | --- |
+| Same request, within the approval window | Simulate the refund once |
+| Changed payload or expired approval | Require another review |
+| Amount above $100 | Require manager authority |
+| Duplicate execution | Return the original result without another refund |
 
-**Approval Inbox:** A pending/approved/rejected/expired/executed request flow, exact payload binding, manager threshold, approval TTL, and replay no-op within a tab.
+## What I would measure
 
-### Open the product
+Track the share of valid requests completed on the first review and the median wait by refund size. Treat any execution without a matching approval as a stop condition. A spike in expired approvals would prompt a review of staffing and time limits.
 
-**[▶ Open the live demo](https://bsaikrishnapm-source.github.io/agent-action-approvals/demo/)** — hosted on GitHub Pages; no installation, API key or login is required.
+The [ten Python fixtures](data.json) use trusted flags. The browser adds a 60-second approval window and in-memory replay handling. A real service would need authenticated reviewers, durable records and an atomic execution check across sessions. This demo never moves money.
 
-Prefer to run it offline? Select **Code → Download ZIP**, extract the folder and open **demo/index.html** in your browser (keep the demo folder's files together).
+## Reproduce the analysis
 
-[Demo walkthrough and architecture](DEMO_GUIDE.md) · [Browser source](demo/index.html) · [Decision logic](demo/engine.js) · [Verification](VALIDATION.md)
+From a local copy of this repository, run the Python baseline and JavaScript checks with Python 3 and Node.js 20+. Both use built-in libraries.
 
-
-## Start here
-
-**Problem:** Decide whether an AI agent may read an order, propose a refund, or needs human approval.
-
-**What is built:** The interactive demo above, plus the original Python case study, product documents and synthetic data.
-
-**Code to run:** `python3 simulate.py`
-
-**What you will see:** Prints a decision for each of 10 scenarios and checks it against the expected outcome.
-
-**Scope:** Includes a static browser demo (hosted on GitHub Pages, data stays in your browser) plus the original Python command-line analysis. No live customer integration, backend service or real AI model call is included.
-
-
-**Complete independent prototype | Agentic product design and tool-use governance**
-
-## Decision
-
-Separate permission to read information from permission to change customer state. Require human approval for any refund, and route refunds above the fictional $100 threshold to a higher-authority review.
-
-## Demonstration
-
-Run `python3 simulate.py`. Ten populated fixtures exercise approved actions, missing approval, amount limits, tenant boundaries, invalid amounts, unsupported tools, and duplicate requests. No payment or account API is called.
-
-## Product trade-off
-
-Approval adds friction, but an agent's proposed action is not authorization. A visible review step makes the amount, target, and consequence inspectable. Idempotency prevents a retry from being treated as a second refund.
-
-## Deliverables
-
-- [Ten policy scenarios](data.json)
-- [Working decision simulator](simulate.py)
-- [State model and acceptance criteria](PRODUCT.md)
-
-## Limitations
-
-In the original Python simulator, approval, tenancy, and duplicate status are trusted booleans. The browser demo adds exact payload binding, approval expiry and in-memory replay handling. Production must derive them from authenticated server-side state, bind approval to the exact action payload, and use a transaction-backed idempotency store. Passing fixture tests is not a security audit.
-
-## Run locally
-
-Requires Python 3. No additional packages or API keys are needed.
-
-```bash
-git clone https://github.com/bsaikrishnapm-source/agent-action-approvals.git
-cd agent-action-approvals
+```sh
 python3 simulate.py
-```
-
-[Full PM portfolio](https://github.com/bsaikrishnapm-source/bsaikrishnapm-source) · [Portfolio roadmap](https://github.com/bsaikrishnapm-source/bsaikrishnapm-source/blob/main/ROADMAP.md) · [Project backlog](https://github.com/bsaikrishnapm-source/agent-action-approvals/issues) · [Planning board](https://github.com/users/bsaikrishnapm-source/projects/1)
-
-## Inspect the data in Excel
-
-```bash
+node --test test_demo.cjs
 python3 export_data.py --output exports
 ```
 
-Creates CSV tables from the bundled synthetic data. The terminal output identifies each table and its row count. For a different JSON file, add `--input path/to/data.json`. Existing table CSV files in the output directory are replaced. These exports contain scenario inputs, not production results.
+The last command writes the scenario inputs to CSV and replaces matching exports. For offline use, open [demo/index.html](demo/index.html) with the rest of the folder intact. The simulation runs locally and resets on refresh.
 
+[Python analysis](simulate.py) · [Browser logic](demo/engine.js) · [All case studies](https://github.com/bsaikrishnapm-source/bsaikrishnapm-source/blob/main/PORTFOLIO.md) · [Sai Krishna Banda](https://github.com/bsaikrishnapm-source)

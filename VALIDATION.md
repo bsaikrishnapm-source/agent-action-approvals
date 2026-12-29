@@ -9,7 +9,7 @@
 
 ## Coverage and limits
 
-Tests exercise the decision engine and workflow state transitions described in DEMO_GUIDE.md. They do not drive a real browser or establish complete UI, accessibility, security or production coverage. A cloud-browser preview attempt was blocked because local data URLs are unsupported, so visual rendering has not been inspected here.
+Tests exercise the decision engine and workflow state transitions described in DEMO_GUIDE.md. They do not drive a real browser or establish complete UI, accessibility, security or production coverage.
 
 ## Manual acceptance checklist
 
@@ -19,4 +19,4 @@ Tests exercise the decision engine and workflow state transitions described in D
 - [ ] Save two different snapshots and inspect the JSON download.
 - [ ] Trigger the documented invalid-input or failure state and verify its explanation.
 
-Do not mark these manual checks complete until performed.
+The manual review is separate from the automated checks above.
